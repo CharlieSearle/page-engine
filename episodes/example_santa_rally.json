@@ -1,0 +1,149 @@
+{
+ "title": [
+  "Monday night.",
+  "Down the pub."
+ ],
+ "accent": "#D4FF3A",
+ "lines": [
+  {
+   "who": "dave",
+   "say": "[happy] Priya! Santa rally! It's happening! Stocks have gone up four days in a row!",
+   "caption": "Priya. Santa rally. It's *happening.* Stocks are up *4 days in a row.*",
+   "popup": null
+  },
+  {
+   "who": "priya",
+   "say": "[sarcastic] Four days, Dave. That's not a rally, that's a long weekend.",
+   "caption": "4 days, Dave. That's not a rally, that's a *long weekend.*",
+   "popup": null
+  },
+  {
+   "who": "dave",
+   "say": "[dramatic] It's the longest winning run since October! I'm putting my whole Christmas bonus in!",
+   "caption": "Longest winning run *since October!* I'm putting my whole *Christmas bonus* in.",
+   "popup": {
+    "type": "tiles",
+    "label": "THE S&P 500",
+    "count": 4,
+    "icon": "up",
+    "caption": "4 up days: longest run since October"
+   }
+  },
+  {
+   "who": "priya",
+   "say": "[surprised] Wait. You get a Christmas bonus?",
+   "caption": "Wait. You get a *Christmas bonus?*",
+   "popup": null
+  },
+  {
+   "who": "dave",
+   "say": "[chuckle] A ten pound voucher. Same thing.",
+   "caption": "A *\u00a310 voucher.* Same thing.",
+   "popup": null
+  },
+  {
+   "who": "priya",
+   "say": "[sigh] Right. Reality check. Last week the S and P was nearly twelve percent below its record. Now it's within six. That's a bounce, not a guarantee.",
+   "caption": "Last week: nearly *12%* below its record. Now: within *6%.* A bounce, not a guarantee.",
+   "popup": {
+    "type": "bars",
+    "label": "DISTANCE FROM ITS RECORD HIGH",
+    "bars": [
+     {
+      "label": "Last week",
+      "value": "nearly 12%",
+      "frac": 1.0,
+      "color": "#FF5C5C"
+     },
+     {
+      "label": "Now",
+      "value": "within 6%",
+      "frac": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "who": "dave",
+   "say": "[groan] But what about the Santa rally, though?",
+   "caption": "But what about the *Santa rally* though?",
+   "popup": null
+  },
+  {
+   "who": "priya",
+   "say": "The real Santa rally is the last five trading days of the year, plus the first two of January. This year, that's Christmas Eve to the fifth. It hasn't even started.",
+   "caption": "Real Santa rally = last *5* trading days + first *2* of January. It *hasn't started.*",
+   "popup": {
+    "type": "calendar",
+    "label": "THE REAL SANTA RALLY",
+    "days": [
+     [
+      "DEC",
+      "24"
+     ],
+     [
+      "DEC",
+      "28"
+     ],
+     [
+      "DEC",
+      "29"
+     ],
+     [
+      "DEC",
+      "30"
+     ],
+     [
+      "DEC",
+      "31"
+     ],
+     [
+      "JAN",
+      "4"
+     ],
+     [
+      "JAN",
+      "5"
+     ]
+    ],
+    "caption": "Christmas Eve to 5 January"
+   }
+  },
+  {
+   "who": "dave",
+   "say": "[surprised] Hang on. So Father Christmas isn't even here yet?",
+   "caption": "Hang on. So Father Christmas *isn't even here yet?*",
+   "popup": null
+  },
+  {
+   "who": "priya",
+   "say": "[sarcastic] Nope. He's stuck in traffic on the M25.",
+   "caption": "Nope. He's stuck in traffic on the *M25.*",
+   "popup": null
+  },
+  {
+   "who": "dave",
+   "say": "[whispering] So... do I buy, or not?",
+   "caption": "So do I *buy or not?*",
+   "popup": null
+  },
+  {
+   "who": "priya",
+   "say": "[laugh] Dave. I am not your financial adviser. I am just the mate who eats your chips.",
+   "caption": "Dave. I am not your financial adviser. I'm just the mate who *eats your chips.*",
+   "popup": null
+  }
+ ],
+ "end": {
+  "big": [
+   "Santa rally:",
+   "real, or coal?"
+  ],
+  "sub": "Comment below",
+  "disclaimer": "Not financial advice. For information only."
+ },
+ "sources": [
+  "AP via News Times and CP24, 21 Dec 2026 close",
+  "CNBC live updates, 21 Dec 2026"
+ ]
+}

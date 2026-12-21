@@ -1,0 +1,6 @@
+__pycache__/
+*_vo/
+*.wav
+*.mp4
+stills/
+out/
