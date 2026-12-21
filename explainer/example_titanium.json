@@ -1,0 +1,53 @@
+{
+ "theme": {
+  "bg": "#0D0E12",
+  "fg": "#F4F4F0",
+  "accent": "#D4FF3A",
+  "muted": "#969CA8"
+ },
+ "scenes": [
+  {
+   "type": "hook",
+   "say": "Five researchers. Forty-eight hours. One new AI.",
+   "text": "5 researchers. 48 hours. *One new AI.*"
+  },
+  {
+   "type": "number",
+   "say": "And they found over a hundred security holes that nobody knew existed.",
+   "label": "SECURITY HOLES FOUND",
+   "number": 100,
+   "suffix": "+",
+   "caption": "that *nobody knew existed*"
+  },
+  {
+   "type": "text",
+   "say": "It's Google's new model, Gemini Titanium. Built to find the weak spots in software, before hackers do.",
+   "title": "Google's new AI: *Gemini Titanium*",
+   "body": "Built to find the weak spots in software before hackers do."
+  },
+  {
+   "type": "number",
+   "say": "In Google's own tests, it found a hundred and forty unknown flaws in Chromium. That's the code Chrome is built on.",
+   "label": "IN GOOGLE'S OWN TESTS",
+   "number": 140,
+   "caption": "unknown flaws in *Chromium*"
+  },
+  {
+   "type": "text",
+   "say": "The catch? You can't use it. Google is keeping it for vetted security teams and governments.",
+   "title": "The catch? *You can't use it.*",
+   "body": "Only vetted security teams and governments get access."
+  },
+  {
+   "type": "question",
+   "say": "So, lock it away, or give everyone the key? Drop a comment. Locked, or open?",
+   "text": "Lock it away, or *give everyone the key?*",
+   "cta": "Comment LOCK or OPEN"
+  }
+ ],
+ "sources": [
+  "Google DeepMind blog, 16 Dec 2026",
+  "CSO Online",
+  "Implicator.ai"
+ ]
+}

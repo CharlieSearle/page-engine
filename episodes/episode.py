@@ -6,6 +6,8 @@ Usage:
 Voices are generated (and Whisper-checked) automatically into <episode>_vo/ if missing.
 """
 import sys, os, math, random, subprocess, re, json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "voices"))
+import lipsync
 import numpy as np, soundfile as sf
 import cairocffi as cairo
 from PIL import Image, ImageDraw, ImageFont
@@ -107,6 +109,56 @@ PRIYA = dict(x=780, skin=(170, 112, 82), shirt=(36, 136, 148), hair=(26, 20, 22)
 HEAD_Y = 800
 
 
+LIP, DARK, TEETH, TONGUE = (110, 45, 40), (88, 28, 32), (250, 248, 240), (205, 95, 95)
+
+
+def _mouth_hole(cr, mx, my, rx, ry, teeth=True, tongue=True, tongue_up=False):
+    rgb(cr, DARK); ellipse(cr, mx, my, rx, ry); cr.fill()
+    cr.save(); ellipse(cr, mx, my, rx, ry); cr.clip()
+    if teeth:
+        rgb(cr, TEETH); cr.rectangle(mx - rx, my - ry, 2 * rx, max(4, ry * 0.45)); cr.fill()
+    if tongue:
+        rgb(cr, TONGUE)
+        if tongue_up:
+            ellipse(cr, mx, my - ry * 0.15, rx * 0.55, ry * 0.45)
+        else:
+            ellipse(cr, mx, my + ry * 0.75, rx * 0.65, ry * 0.5)
+        cr.fill()
+    cr.restore()
+    rgb(cr, LIP); cr.set_line_width(3); ellipse(cr, mx, my, rx, ry); cr.stroke()
+
+
+def draw_mouth(cr, mx, my, m):
+    """m: Rhubarb shape letter (A-H, X) or a 0-1 loudness float (fallback)."""
+    if not isinstance(m, str):
+        m = "X" if m < 0.12 else ("B" if m < 0.35 else ("C" if m < 0.7 else "D"))
+    cr.set_line_cap(cairo.LINE_CAP_ROUND)
+    if m == "X":  # resting smile
+        rgb(cr, LIP); cr.set_line_width(6)
+        cr.move_to(mx - 22, my - 2); cr.curve_to(mx - 8, my + 10, mx + 8, my + 10, mx + 22, my - 2); cr.stroke()
+    elif m == "A":  # closed lips: P, B, M
+        rgb(cr, LIP); cr.set_line_width(8)
+        cr.move_to(mx - 18, my + 2); cr.curve_to(mx - 6, my + 5, mx + 6, my + 5, mx + 18, my + 2); cr.stroke()
+    elif m == "B":  # slightly open, teeth: most consonants
+        _mouth_hole(cr, mx, my + 2, 21, 8, teeth=True, tongue=False)
+    elif m == "C":  # open: EH, AE
+        _mouth_hole(cr, mx, my + 4, 23, 14)
+    elif m == "D":  # wide open: AA
+        _mouth_hole(cr, mx, my + 7, 26, 22)
+    elif m == "E":  # slightly rounded: AO, ER
+        _mouth_hole(cr, mx, my + 5, 16, 15, teeth=False)
+    elif m == "F":  # puckered: OO, W
+        _mouth_hole(cr, mx + 2, my + 4, 10, 11, teeth=False, tongue=False)
+        rgb(cr, LIP); cr.set_line_width(6); ellipse(cr, mx + 2, my + 4, 12, 13); cr.stroke()
+    elif m == "G":  # F, V: top teeth on lower lip
+        _mouth_hole(cr, mx, my + 3, 20, 10, teeth=False, tongue=False)
+        rgb(cr, TEETH); cr.rectangle(mx - 14, my - 6, 28, 10); cr.fill()
+    elif m == "H":  # L: tongue raised
+        _mouth_hole(cr, mx, my + 5, 22, 16, teeth=True, tongue=True, tongue_up=True)
+    else:
+        draw_mouth(cr, mx, my, "X")
+
+
 def draw_char(cr, c, t, mouth, blink, brow, arm, nod):
     x, f = c["x"], c["facing"]
     y = HEAD_Y + math.sin(t * 2.1 + x) * 4 + nod
@@ -153,14 +205,7 @@ def draw_char(cr, c, t, mouth, blink, brow, arm, nod):
     rgb(cr, tuple(int(v * 0.85) for v in c["skin"])); cr.set_line_width(5)
     cr.move_to(x + f * 10, y + 10); cr.curve_to(x + f * 22, y + 28, x + f * 14, y + 34, x + f * 2, y + 33); cr.stroke()
     # mouth
-    mx, my = x + f * 8, y + 60
-    if mouth < 0.12:
-        rgb(cr, (110, 45, 40)); cr.set_line_width(6)
-        cr.move_to(mx - 22, my - 2); cr.curve_to(mx - 8, my + 10, mx + 8, my + 10, mx + 22, my - 2); cr.stroke()
-    else:
-        h = 8 + mouth * 30
-        rgb(cr, (90, 30, 32)); ellipse(cr, mx, my, 20 + mouth * 6, h / 2); cr.fill()
-        rgb(cr, (200, 90, 90)); ellipse(cr, mx, my + h / 4, 12, h / 5); cr.fill()
+    draw_mouth(cr, x + f * 8, y + 60, mouth)
     # gesturing front arm + hand
     hx = x + f * (175 + arm * 25)
     hy = y + 380 - arm * 200 + math.sin(t * 7) * 18 * arm
@@ -223,8 +268,17 @@ def load(ep_path, vo_dir):
     for i, ln in enumerate(EP["lines"]):
         a, sr, e = env(os.path.join(vo_dir, f"line_{i:02d}.wav"))
         d = len(a) / sr
+        wav = os.path.join(vo_dir, f"line_{i:02d}.wav")
+        try:
+            cues = lipsync.mouth_cues(wav, ln["say"])
+        except Exception as ex:
+            print("rhubarb failed, using loudness mouths:", ex); cues = None
+        try:
+            words = lipsync.word_times(wav)
+        except Exception as ex:
+            print("word timings failed, using static caption:", ex); words = None
         events.append(dict(i=i, who=ln["who"], cap=ln["caption"], pop=ln.get("popup"), start=t, dur=d + GAP,
-                           audio=a, sr=sr, env=e))
+                           audio=a, sr=sr, env=e, cues=cues, words=words))
         t += d + GAP
     TOTAL = t + END
 
@@ -332,21 +386,68 @@ def popup(img, d, pp, p):
         d.text((540, 560), pp["caption"], font=F(F_XB, 40), fill=(255, 255, 255), anchor="mt")
 
 
+def chunks(words, maxw=5):
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= maxw or w["w"][-1:] in ".?!,":
+            out.append(cur); cur = []
+    if cur: out.append(cur)
+    return out
+
+
 def caption(img, d, ev, t):
+    """Word-by-word captions: shows the current chunk of spoken words, the word being said in the accent colour.
+    Falls back to the static caption text if there are no word timings."""
     p = clamp((t - ev["start"]) / 0.15)
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    od = ImageDraw.Draw(ov)
     name = ev["who"].upper()
     col = DAVE["shirt"] if ev["who"] == "dave" else (90, 200, 210)
-    font = F(F_XB, 50)
-    _, nl = rich(d, 0, -9999, ev["cap"], font, 62, 880)
-    h = 70 + nl * 62 + 30
+    lt = t - ev["start"] - 0.1
+    if not ev.get("words"):
+        ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
+        font = F(F_XB, 50)
+        _, nl = rich(d, 0, -9999, ev["cap"], font, 62, 880)
+        y0 = 1490 - (70 + nl * 62 + 30)
+        od.rounded_rectangle([70, y0, 1010, 1490], 30, fill=(10, 10, 12, int(215 * p)))
+        img.paste(ov, (0, 0), ov)
+        d.text((110, y0 + 24), name, font=F(F_SEMI, 30), fill=col)
+        rich(d, 100, y0 + 66, ev["cap"], font, 62, 880)
+        return
+    ch = chunks(ev["words"])
+    cur = ch[0]
+    for c in ch:
+        if lt >= c[0]["start"] - 0.05:
+            cur = c
+    font = F(F_BLACK, 66)
+    # wrap into lines
+    lines, line = [], []
+    for w in cur:
+        tr = " ".join(x["w"] for x in line + [w])
+        if line and d.textlength(tr, font=font) > 860:
+            lines.append(line); line = [w]
+        else:
+            line.append(w)
+    if line: lines.append(line)
+    h = 64 + len(lines) * 80 + 26
     y0 = 1490 - h
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
     od.rounded_rectangle([70, y0, 1010, 1490], 30, fill=(10, 10, 12, int(215 * p)))
     img.paste(ov, (0, 0), ov)
-    d.text((110, y0 + 24), name, font=F(F_SEMI, 30), fill=col)
-    rich(d, 100, y0 + 66, ev["cap"], font, 62, 880)
-
+    d.text((110, y0 + 22), name, font=F(F_SEMI, 30), fill=col)
+    y = y0 + 62
+    for ln in lines:
+        s_ = " ".join(x["w"] for x in ln)
+        x = 540 - d.textlength(s_, font=font) / 2
+        for w in ln:
+            if w["start"] - 0.03 <= lt < max(w["end"], w["start"] + 0.12):
+                c_ = ACC
+            elif lt >= w["end"]:
+                c_ = (255, 255, 255)
+            else:
+                c_ = (150, 152, 160)
+            d.text((x, y), w["w"], font=font, fill=c_)
+            x += d.textlength(w["w"] + " ", font=font)
+        y += 80
 
 BG = None
 blinks = {}
@@ -378,8 +479,11 @@ def frame(t):
         speaking = ev is not None and ev["who"] == who
         mouth, arm, brow, nod = 0.0, 0.0, 0.3, 0.0
         if speaking:
-            k = int((t - ev["start"] - 0.1) * FPS)
-            mouth = float(ev["env"][k]) if 0 <= k < len(ev["env"]) else 0.0
+            if ev.get("cues"):
+                mouth = lipsync.shape_at(ev["cues"], t - ev["start"] - 0.1)
+            else:
+                k = int((t - ev["start"] - 0.1) * FPS)
+                mouth = float(ev["env"][k]) if 0 <= k < len(ev["env"]) else 0.0
             arm = 0.85 if who == "dave" else 0.55
             brow = 0.9 if who == "dave" else 0.45
         elif ev is not None:
