@@ -89,7 +89,7 @@ def build_and_render(spec, durs, out_mp4):
         def scene_text(self, sc, dur):
             g = VGroup(txt(sc["title"], 70))
             if sc.get("body"):
-                g.add(txt(sc["body"], 40, weight="MEDIUM", font=th["body_font"], color="#D6D8DE"))
+                g.add(txt(sc["body"], 40, weight="MEDIUM", font=th["body_font"], color=FG))
             g.arrange(DOWN, buff=0.5, aligned_edge=LEFT).move_to([0, MID + 0.3, 0])
             self.play(FadeIn(g[0], shift=UP * 0.5), run_time=0.6)
             if len(g) > 1:

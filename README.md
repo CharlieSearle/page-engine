@@ -26,7 +26,7 @@ Needs network access to PyPI, download.pytorch.org, github.com and huggingface.c
 
 ## Making a standard explainer video
 
-1. Copy an example: `explainer/example_titanium.json`, `example_savings.json` or `example_ai_sources.json`. Set `"day": "mon"`...`"sun"` for that day's accent colour, or set `theme` (bg, fg, accent, muted, font, body_font, number_font) yourself.
+1. Copy an example: `explainer/example_titanium.json`, `example_savings.json` or `example_ai_sources.json`. Set `"day": "mon"`...`"sun"` for that day's full look (colours and fonts from the weekly rotation), and override any part with `theme` (bg, fg, accent, muted, font, body_font, number_font) yourself.
 2. Write 5-8 `scenes`, each with `say` (narrator line, emotion tags allowed; write numbers as spoken, captions turn them into figures) and a type. Use `*asterisks*` for accent words.
 3. Check some frames: `python explainer/remotion_explainer.py my_video.json stills --stills 1 6 12 20`
 4. Render: `python explainer/remotion_explainer.py my_video.json "My video.mp4"`. Voices are generated and Whisper-checked into `my_video_vo/`. The last line printed says which engine made it: `done (Remotion)` or `done (Manim)`. If it was Manim, the reason is printed too, so mention it in the day's summary.

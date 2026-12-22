@@ -17,10 +17,9 @@ export const plan = (p: Props) => {
   return {frames, visuals, total: frames.reduce((a, b) => a + b, 0) - TRANS * Math.max(0, last)};
 };
 export const Video: React.FC<Props> = (p) => {
-  const st = React.useMemo(() => makeStyle(p.theme, p.seed), [p.theme, p.seed]), {frames, visuals} = React.useMemo(() => plan(p), [p]);
+  const styles = React.useMemo(() => p.scenes.map((_, i) => { const c = p.theme.scene_colours; return makeStyle(c?.length ? {...p.theme, ...c[i % c.length], muted: c[i % c.length].fg} : p.theme, p.seed); }), [p]), st = styles[0] ?? makeStyle(p.theme, p.seed), {frames, visuals} = React.useMemo(() => plan(p), [p]);
   const move = (i: number) => { const k = (i + st.moves) % 3; return k === 0 ? slide({direction: 'from-bottom'}) : k === 1 ? slide({direction: 'from-right'}) : wipe({direction: 'from-left'}); };
   return (
-    <StyleCtx.Provider value={st}>
       <AbsoluteFill style={{background: st.bg}}>
         <TransitionSeries>
           {p.scenes.flatMap((sc, i) => {
@@ -28,14 +27,13 @@ export const Video: React.FC<Props> = (p) => {
             if (!View) throw new Error(`Unknown scene type: ${sc.type}`);
             return [
               <TransitionSeries.Sequence key={i} durationInFrames={frames[i]}>
-                <AbsoluteFill style={{isolation: 'isolate'}}><Bg /><View sc={sc} frames={frames[i]} visual={visuals[i]} />
-                  <Sequence from={LEAD} layout="none"><Audio src={staticFile(sc.audio)} /></Sequence>{i > 0 && <Sfx n="whoosh" at={0} v={0.22} />}</AbsoluteFill>
+                <StyleCtx.Provider value={styles[i]}><AbsoluteFill style={{isolation: 'isolate'}}><Bg /><View sc={sc} frames={frames[i]} visual={visuals[i]} />
+                  <Sequence from={LEAD} layout="none"><Audio src={staticFile(sc.audio)} /></Sequence>{i > 0 && <Sfx n="whoosh" at={0} v={0.22} />}</AbsoluteFill></StyleCtx.Provider>
               </TransitionSeries.Sequence>,
               i < p.scenes.length - 1 ? <TransitionSeries.Transition key={`t${i}`} presentation={move(i) as never} timing={linearTiming({durationInFrames: TRANS, easing: Easing.bezier(0.7, 0, 0.2, 1)})} /> : null,
             ];
           })}
         </TransitionSeries>
       </AbsoluteFill>
-    </StyleCtx.Provider>
   );
 };

@@ -1,6 +1,6 @@
 import React from 'react';
 import {Easing, interpolate, random, useCurrentFrame} from 'remotion';
-import {FPS, LEAD, alpha, mix, useStyle} from './theme';
+import {FPS, LEAD, alpha, mix, readable, useStyle} from './theme';
 import {cues, norm, overlap} from './cues';
 import {Card, Captions, Fit, Kicker, Sfx, Stage, clamp, fit, measure, pop} from './ui';
 import {Icon, Lock, Tick} from './icons';
@@ -43,7 +43,7 @@ const Hook: React.FC<S> = ({sc, frames, visual}) => {
       const lead = /^[£$€]?\d[\d,.]*[%+xkmbn]*$/i.test(head) ? head : WORDNUM[head.toLowerCase()], big = lead && rest.length ? lead : null;
       const size = H * 0.74, nw = big ? measure(big, st.num, 400, size) + 38 : 0, q = pop(f, c[i], 13);
       return <Card key={i} p={q} hot={hot} style={{height: H, display: 'flex', alignItems: 'center', gap: 38, padding: '0 46px', scale: String(0.6 + 0.4 * q), rotate: `${(1 - q) * (i % 2 ? 9 : -9)}deg`, boxSizing: 'border-box'}}>
-        {big && <span style={{fontFamily: st.num, fontSize: size, lineHeight: 1, color: hot ? st.onAcc : st.acc}}>{big}</span>}
+        {big && <span style={{fontFamily: st.num, fontSize: size, lineHeight: 1, color: hot ? st.onAcc : st.accText}}>{big}</span>}
         <Fit text={big ? rest.join(' ') : clean} w={822 - nw} h={H - 50} max={104} at={c[i] - 6} stagger={0} color={hot ? st.onAcc : st.fg} plain /></Card>;
     })}</Stage>{c.map((x, i) => <Sfx key={i} n={i === c.length - 1 ? 'rise' : 'thud'} at={i === c.length - 1 ? x - 4 : x} v={0.45} />)}{cap && <Captions sc={sc} />}</>;
   }
@@ -65,15 +65,15 @@ const NumberScene: React.FC<S> = ({sc, frames, visual}) => {
   const sim = React.useMemo(() => (visual === 'drop' ? simulate(count, frames, Math.max(24, land - 4), size, st.seed + 7) : null), [visual, count, frames, land, size, st.seed]);
   const Num: React.FC<{w: number; h: number; max: number; color?: string; center?: boolean}> = ({w, h, max, color, center}) => {
     const fs = Math.min(max, h / 1.12, (max * w) / measure(fmt(target), st.num, 400, max));
-    return <div style={{fontFamily: st.num, fontSize: fs, lineHeight: 1.12, color: color ?? st.acc, width: w, textAlign: center ? 'center' : 'left', whiteSpace: 'nowrap', scale: String(bump), fontVariantNumeric: 'tabular-nums'}}>{fmt(dec ? n : Math.round(n))}</div>;
+    return <div style={{fontFamily: st.num, fontSize: fs, lineHeight: 1.12, color: color ?? st.accText, width: w, textAlign: center ? 'center' : 'left', whiteSpace: 'nowrap', scale: String(bump), fontVariantNumeric: 'tabular-nums'}}>{fmt(dec ? n : Math.round(n))}</div>;
   };
   const caption = (w: number, h: number, max: number, center = false) => sc.caption ? <Fit text={sc.caption} w={w} h={h} max={max} at={land - 4} align={center ? 'center' : 'left'} /> : null;
 
   if (visual === 'drop' && sim) {
     const now = sim[Math.min(f, frames - 1)], bad = sc.tone === 'bad';
     const cols = bad ? [st.bad, st.bad, mix(st.bad, '#FFB347', 0.45), st.acc] : [st.acc, st.acc, mix(st.acc, st.bg, 0.35), st.fg];
-    return <>{now.map((b, i) => { if (!b) return null; const c = cols[Math.floor(random(`c${i}${st.seed}`) * 4)]; return <div key={i} style={{position: 'absolute', left: b.x - size / 2, top: b.y - size / 2, width: size, height: size, borderRadius: size * 0.24, rotate: `${b.a}rad`, background: c, color: '#0D0E12', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: st.font, fontWeight: 900, fontSize: size * 0.66, boxShadow: 'inset 0 -6px 0 rgba(0,0,0,.18)'}}>{sc.symbol}</div>; })}
-      <div style={{position: 'absolute', left: 80, top: 215, width: 920, display: 'flex', flexDirection: 'column', gap: 6, filter: `drop-shadow(0 0 22px ${st.bg})`}}><Kicker text={sc.label} center /><Num w={920} h={350} max={320} center color={st.fg} />{caption(920, 150, 68, true)}</div>
+    return <>{now.map((b, i) => { if (!b) return null; const c = cols[Math.floor(random(`c${i}${st.seed}`) * 4)]; return <div key={i} style={{position: 'absolute', left: b.x - size / 2, top: b.y - size / 2, width: size, height: size, borderRadius: size * 0.24, rotate: `${b.a}rad`, background: c, color: readable(c), display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: st.font, fontWeight: 900, fontSize: size * 0.66, boxShadow: 'inset 0 -6px 0 rgba(0,0,0,.18)'}}>{sc.symbol}</div>; })}
+      <div style={{position: 'absolute', left: 80, top: 225, width: 920, display: 'flex', flexDirection: 'column', gap: 6, filter: `drop-shadow(0 0 22px ${st.bg})`}}><Kicker text={sc.label} center /><Num w={920} h={350} max={320} center color={st.fg} />{caption(920, 150, 68, true)}</div>
       <Sfx n="rattle" at={8} /><Sfx n="ding" at={land} v={0.3} /><Captions sc={sc} /></>;
   }
   if (visual === 'grid') {
@@ -134,11 +134,11 @@ const Bars: React.FC<S> = ({sc, frames, visual}) => {
   const sfx = c.map((x, i) => <Sfx key={i} n="rise" at={x} v={0.28} />);
   if (visual === 'columns') {
     const cw = (920 - 34 * (bars.length - 1)) / bars.length, H = 610;
-    return <><Stage dur={frames} gap={50}><Fit text={sc.title ?? ''} w={920} h={240} max={98} /><div style={{display: 'flex', gap: 34, alignItems: 'flex-end', height: H + 150}}>{bars.map((b, i) => { const g = grow(i), col = b.color ?? st.acc; return <div key={i} style={{width: cw, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, opacity: interpolate(f, [4 + i * 4, 12 + i * 4], [0, 1], clamp)}}>
-      <Fit text={b.value} w={cw} h={90} max={78} at={c[i]} stagger={0} color={col} align="center" plain /><div style={{width: '100%', height: Math.max(20, (H - 20) * frac(i) * g), borderRadius: 26, background: g > 0 ? col : st.line}} /><Fit text={b.label} w={cw} h={60} max={44} weight={700} at={4 + i * 4} stagger={0} align="center" color={st.mut} plain /></div>; })}</div></Stage>{sfx}<Captions sc={sc} /></>;
+    return <><Stage dur={frames} gap={50}><Fit text={sc.title ?? ''} w={920} h={240} max={98} /><div style={{display: 'flex', gap: 34, alignItems: 'flex-end', height: H + 150}}>{bars.map((b, i) => { const g = grow(i), col = st.safe(b.color); return <div key={i} style={{width: cw, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16, opacity: interpolate(f, [4 + i * 4, 12 + i * 4], [0, 1], clamp)}}>
+      <Fit text={b.value} w={cw} h={90} max={78} at={c[i]} stagger={0} color={b.color ? col : st.accText} align="center" plain /><div style={{width: '100%', height: Math.max(20, (H - 20) * frac(i) * g), borderRadius: 26, background: g > 0 ? col : st.line}} /><Fit text={b.label} w={cw} h={60} max={44} weight={700} at={4 + i * 4} stagger={0} align="center" color={st.mut} plain /></div>; })}</div></Stage>{sfx}<Captions sc={sc} /></>;
   }
-  return <><Stage dur={frames} gap={56}><Fit text={sc.title ?? ''} w={920} h={260} max={104} />{bars.map((b, i) => { const g = grow(i), col = b.color ?? st.acc; return <div key={i} style={{opacity: interpolate(f, [4 + i * 4, 12 + i * 4], [0, 1], clamp)}}>
-    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16}}><Fit text={b.label} w={500} h={64} max={52} weight={700} at={4 + i * 4} stagger={0} plain /><div style={{display: 'flex', justifyContent: 'flex-end', width: 400}}><span style={{fontFamily: st.font, fontWeight: 900, letterSpacing: '-0.03em', color: col, opacity: interpolate(f, [c[i], c[i] + 6], [0, 1], clamp), whiteSpace: 'nowrap', fontSize: Math.min(72, (72 * 390) / measure(b.value, st.font, 900, 72))}}>{b.value}</span></div></div>
+  return <><Stage dur={frames} gap={56}><Fit text={sc.title ?? ''} w={920} h={260} max={104} />{bars.map((b, i) => { const g = grow(i), col = st.safe(b.color); return <div key={i} style={{opacity: interpolate(f, [4 + i * 4, 12 + i * 4], [0, 1], clamp)}}>
+    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 16}}><Fit text={b.label} w={500} h={64} max={52} weight={700} at={4 + i * 4} stagger={0} plain /><div style={{display: 'flex', justifyContent: 'flex-end', width: 400}}><span style={{fontFamily: st.font, fontWeight: 900, letterSpacing: '-0.03em', color: b.color ? col : st.accText, opacity: interpolate(f, [c[i], c[i] + 6], [0, 1], clamp), whiteSpace: 'nowrap', fontSize: Math.min(72, (72 * 390) / measure(b.value, st.font, 900, 72))}}>{b.value}</span></div></div>
     <div style={{height: 74, borderRadius: 24, background: st.line, overflow: 'hidden'}}><div style={{height: '100%', borderRadius: 24, background: col, width: `${Math.max(3, 100 * frac(i)) * g}%`}} /></div></div>; })}</Stage>{sfx}<Captions sc={sc} /></>;
 };
 
@@ -178,7 +178,7 @@ const Question: React.FC<S> = ({sc, frames}) => {
       {known && <Lock size={230} color={k ? st.onAcc : st.fg} hole={k ? st.acc : st.card} open={o.toUpperCase() === 'OPEN' ? pop(f, s + 6, 12) : 0} />}<Fit text={o} w={370} h={270} max={same} font={st.num} weight={400} at={s - 10} stagger={0} align="center" color={k ? st.onAcc : st.fg} plain lh={1.12} /></Card>; })}</div>
       : <div style={{display: 'flex', alignItems: 'center', gap: 30, scale: String(0.7 + 0.3 * cta), transformOrigin: 'left', opacity: cta}}><Icon name="chat" size={120} color={st.acc} hole={st.bg} draw={1} /><Fit text={sc.cta ?? 'Tell me below'} w={760} h={150} max={70} weight={800} at={-20} plain /></div>}
     {opt && <div style={{opacity: cta}}><Fit text={sc.cta ?? 'Comment your answer'} w={920} h={64} max={50} weight={700} at={-20} color={st.mut} align="center" plain /></div>}</Stage>
-    {hasDis && <div style={{position: 'absolute', top: 1492, left: 80, width: 920, textAlign: 'center', fontFamily: st.body, fontWeight: 500, fontSize: 32, color: st.mut}}>{sc.disclaimer}</div>}
+    {hasDis && <div style={{position: 'absolute', top: 1322, left: 80, width: 920, textAlign: 'center', fontFamily: st.body, fontWeight: 500, fontSize: 32, color: st.mut}}>{sc.disclaimer}</div>}
     <Sfx n="tick" at={a0} />{opt && <Sfx n="tick" at={a1} />}<Captions sc={sc} /></>;
 };
 

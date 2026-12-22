@@ -67,7 +67,7 @@ export const Sfx: React.FC<{n: 'thud' | 'tick' | 'ding' | 'rise' | 'scan' | 'rat
 export const Bg: React.FC = () => {
   const f = useCurrentFrame(), st = useStyle(), d = -(f * 0.5) % 60;
   const img = {dots: `radial-gradient(${st.line} 2.5px, transparent 2.5px)`, grid: `linear-gradient(${alpha(st.line, 0.55)} 2px, transparent 2px), linear-gradient(90deg, ${alpha(st.line, 0.55)} 2px, transparent 2px)`,
-    stripes: `repeating-linear-gradient(115deg, ${alpha(st.line, 0.33)} 0 26px, transparent 26px 78px)`, rings: 'none'}[st.pattern];
+    stripes: `repeating-linear-gradient(115deg, ${alpha(st.line, 0.33)} 0 26px, transparent 26px 78px)`, rings: 'none', none: 'none'}[st.pattern];
   return (
     <AbsoluteFill style={{background: st.bg, overflow: 'hidden'}}>
       {st.pattern === 'rings' ? (
@@ -109,7 +109,7 @@ export const Captions: React.FC<{sc: SceneSpec}> = ({sc}) => {
 /** Content area: clear of TikTok/Instagram's top bar, side buttons and caption. */
 export const Stage: React.FC<{children: React.ReactNode; gap?: number; justify?: 'center' | 'flex-start'; dur: number}> = ({children, gap = 48, justify = 'center', dur}) => {
   const f = useCurrentFrame();
-  return <div style={{position: 'absolute', left: 80, top: 215, width: 920, height: 1125, display: 'flex', flexDirection: 'column', justifyContent: justify, gap, scale: String(interpolate(f, [0, dur], [1, 1.025], clamp))}}>{children}</div>;
+  return <div style={{position: 'absolute', left: 80, top: 225, width: 920, height: 1125, display: 'flex', flexDirection: 'column', justifyContent: justify, gap, scale: String(interpolate(f, [0, dur], [1, 1.025], clamp))}}>{children}</div>;
 };
 export const Card: React.FC<{p: number; hot?: boolean; border?: string; style?: React.CSSProperties; children: React.ReactNode}> = ({p, hot, border, style, children}) => {
   const st = useStyle();

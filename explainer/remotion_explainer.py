@@ -16,7 +16,17 @@ sys.path.insert(0, os.path.join(HERE, "..", "voices"))
 sys.path.insert(0, HERE)
 
 BASE = dict(bg="#0D0E12", fg="#F4F4F0", accent="#D4FF3A", muted="#969CA8")
-DAYS = dict(mon="#D4FF3A", tue="#E63B2E", wed="#4DA3FF", thu="#FF7A1A", fri="#39FF88", sat="#FFD43B", sun="#E0A100")
+# The page's weekly looks. scene_colours gives each scene its own background (Thursday's colour blocks).
+DAYS = dict(
+    mon=dict(),
+    tue=dict(bg="#F3EFE6", fg="#161412", accent="#E63B2E", muted="#6B645A", font="Gelasio"),
+    wed=dict(bg="#E9EBEF", fg="#15171C", accent="#2D6BFF", muted="#626976"),
+    thu=dict(bg="#2D4BFF", fg="#FFFFFF", accent="#FFE14D", muted="#FFFFFF", font="Archivo Black", number_font="Anton", scene_colours=[
+        dict(bg="#2D4BFF", fg="#FFFFFF", accent="#FFE14D"), dict(bg="#FF7A1A", fg="#0D0E12", accent="#FFFFFF"),
+        dict(bg="#FF3D8B", fg="#0D0E12", accent="#FFFFFF"), dict(bg="#0F7B5F", fg="#FFFFFF", accent="#FFE14D")]),
+    fri=dict(bg="#000000", fg="#D9FFE6", accent="#39FF88", muted="#5FA87A", font="DejaVu Sans Mono", body_font="DejaVu Sans Mono", number_font="DejaVu Sans Mono"),
+    sat=dict(bg="#3B3029", fg="#FFF8E7", accent="#FFD43B", muted="#CDBFAE"),
+    sun=dict(bg="#FBF7EE", fg="#14213D", accent="#E0A100", muted="#5C6680"))
 TAG = re.compile(r"\[[a-z ]+\]")
 NEEDS = dict(hook=["text"], number=["number"], text=["title"], bars=["bars"], compare=["left", "right"],
              steps=["items"], question=["text"])
@@ -37,7 +47,7 @@ def check(spec):
 def theme_of(spec):
     th = dict(BASE)
     if spec.get("day"):
-        th["accent"] = DAYS[spec["day"][:3].lower()]
+        th.update(DAYS[spec["day"][:3].lower()])
     th.update(spec.get("theme", {}))
     return th
 
