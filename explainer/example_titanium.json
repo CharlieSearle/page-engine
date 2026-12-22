@@ -17,26 +17,47 @@
    "label": "SECURITY HOLES FOUND",
    "number": 100,
    "suffix": "+",
-   "caption": "that *nobody knew existed*"
+   "caption": "that *nobody knew existed*",
+   "visual": "drop",
+   "symbol": "!",
+   "tone": "bad"
   },
   {
    "type": "text",
    "say": "It's Google's new model, Gemini Titanium. Built to find the weak spots in software, before hackers do.",
    "title": "Google's new AI: *Gemini Titanium*",
-   "body": "Built to find the weak spots in software before hackers do."
+   "body": "Built to find the weak spots in software before hackers do.",
+   "visual": "scan"
   },
   {
    "type": "number",
    "say": "In Google's own tests, it found a hundred and forty unknown flaws in Chromium. That's the code Chrome is built on.",
    "label": "IN GOOGLE'S OWN TESTS",
    "number": 140,
-   "caption": "unknown flaws in *Chromium*"
+   "caption": "unknown flaws in *Chromium*",
+   "visual": "grid",
+   "tone": "bad"
   },
   {
    "type": "text",
    "say": "The catch? You can't use it. Google is keeping it for vetted security teams and governments.",
    "title": "The catch? *You can't use it.*",
-   "body": "Only vetted security teams and governments get access."
+   "body": "Only vetted security teams and governments get access.",
+   "icon": "lock",
+   "rows": [
+    {
+     "text": "You",
+     "ok": false
+    },
+    {
+     "text": "Vetted security teams",
+     "ok": true
+    },
+    {
+     "text": "Governments",
+     "ok": true
+    }
+   ]
   },
   {
    "type": "question",

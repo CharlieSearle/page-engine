@@ -1,0 +1,69 @@
+{
+ "day": "thu",
+ "scenes": [
+  {
+   "type": "hook",
+   "say": "Your savings account might be quietly losing you money.",
+   "text": "Your savings might be *quietly losing* you money.",
+   "icon": "down"
+  },
+  {
+   "type": "compare",
+   "say": "Say you put a thousand pounds away at one percent. After ten years, you'd have about eleven hundred.",
+   "title": "£1,000 at 1% a year",
+   "left": {
+    "label": "Today",
+    "value": "£1,000"
+   },
+   "right": {
+    "label": "In 10 years",
+    "value": "£1,105"
+   },
+   "caption": "Looks like a *win*"
+  },
+  {
+   "type": "bars",
+   "say": "But if prices rise three percent a year, what cost a thousand pounds now costs over thirteen hundred.",
+   "title": "Your money vs *prices*",
+   "bars": [
+    {
+     "label": "Your savings",
+     "value": "£1,105",
+     "frac": 0.822
+    },
+    {
+     "label": "Same shopping",
+     "value": "£1,344",
+     "frac": 1.0,
+     "color": "#FF5C5C"
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "say": "So in real terms, your money buys about eighteen percent less.",
+   "label": "Buying power lost",
+   "number": 18,
+   "suffix": "%",
+   "caption": "after *10 years*",
+   "tone": "bad"
+  },
+  {
+   "type": "steps",
+   "say": "Three things to check. Your interest rate. The inflation rate. And whether your rate is higher.",
+   "title": "Check these *three things*",
+   "items": [
+    "Your interest rate",
+    "The inflation rate",
+    "Is your rate *higher?*"
+   ]
+  },
+  {
+   "type": "question",
+   "say": "So, do you know your savings rate? Comment yes or no.",
+   "text": "Do you know your *savings rate?*",
+   "cta": "Comment YES or NO",
+   "disclaimer": "Example figures. Not financial advice."
+  }
+ ]
+}

@@ -197,9 +197,9 @@ def build_and_render(spec, durs, out_mp4):
         return str(scene.renderer.file_writer.movie_file_path)
 
 
-def main(spec_path, out):
+def main(spec_path, out, spec=None):
     import voice
-    spec = json.load(open(spec_path))
+    spec = spec or json.load(open(spec_path))
     vo = os.path.splitext(spec_path)[0] + "_vo"
     os.makedirs(vo, exist_ok=True)
     durs, wavs = [], []

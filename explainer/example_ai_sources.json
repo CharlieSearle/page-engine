@@ -1,0 +1,79 @@
+{
+ "day": "tue",
+ "seed": 1,
+ "scenes": [
+  {
+   "type": "hook",
+   "say": "One prompt. Two minutes. Three costly mistakes.",
+   "text": "1 prompt. 2 minutes. *3 costly mistakes.*"
+  },
+  {
+   "type": "text",
+   "say": "AI chatbots can sound completely certain, even when they've made something up.",
+   "title": "Sounding sure *isn't being right*",
+   "body": "Chatbots can state made-up facts with total confidence.",
+   "icon": "chat"
+  },
+  {
+   "type": "bars",
+   "say": "Imagine asking for ten sources. Say seven are real, two are wrong, and one never existed.",
+   "title": "Imagine asking for *10 sources*",
+   "bars": [
+    {
+     "label": "Real",
+     "value": "7",
+     "frac": 0.7,
+     "color": "#39FF88"
+    },
+    {
+     "label": "Wrong",
+     "value": "2",
+     "frac": 0.2,
+     "color": "#FFB020"
+    },
+    {
+     "label": "Invented",
+     "value": "1",
+     "frac": 0.1,
+     "color": "#F4F4F0"
+    }
+   ]
+  },
+  {
+   "type": "number",
+   "say": "You'd have to check all ten to find the bad ones.",
+   "label": "Sources to check",
+   "number": 10,
+   "caption": "every *single* one"
+  },
+  {
+   "type": "compare",
+   "say": "So don't ask, is this true? Ask, where did you get this?",
+   "title": "Change the *question*",
+   "left": {
+    "label": "Instead of",
+    "value": "Is this true?"
+   },
+   "right": {
+    "label": "Ask",
+    "value": "Where from?"
+   }
+  },
+  {
+   "type": "steps",
+   "say": "Then open the link, find the exact line, and check the date.",
+   "title": "Then do this",
+   "items": [
+    "Open the link",
+    "Find the exact line",
+    "Check the date"
+   ]
+  },
+  {
+   "type": "question",
+   "say": "What's the worst thing an AI has told you? Tell me in the comments.",
+   "text": "What's the *worst thing* an AI has told you?",
+   "cta": "Tell me in the comments"
+  }
+ ]
+}

@@ -10,6 +10,7 @@ pip install -q --break-system-packages kokoro-onnx soundfile faster-whisper libr
 pip install -q --break-system-packages torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 pip install -q --break-system-packages chatterbox-tts
 pip install -q --break-system-packages manim || echo "WARNING: Manim failed to install; use explainer/engine.py instead"
+(cd "$HERE/explainer/remotion" && npm ci --no-audit --no-fund >/dev/null 2>&1) || echo "WARNING: Remotion failed to install; explainers will fall back to Manim"
 python3 "$HERE/voices/voice.py" setup
 python3 -c "import sys; sys.path.insert(0, '$HERE/voices'); import lipsync; print('rhubarb:', lipsync.ensure_rhubarb())"
 which ffmpeg >/dev/null || echo "WARNING: ffmpeg not found"
